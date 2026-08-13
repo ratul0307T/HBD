@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap');
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: #fff;
+            font-size: 3.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            text-align: center;
+            margin-bottom: 2rem;
+            z-index: 10;
+        }
+
+        .instruction {
+            color: white;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            justify-content: center;
+            max-width: 800px;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .card {
+            width: 160px;
+            height: 160px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.25);
+        }
+
+        .card.opened {
+            background: rgba(255, 255, 255, 0.95);
+            cursor: default;
+            transform: scale(1.05) rotate(2deg);
+        }
+
+        .card-inner-text {
+            display: none;
+            font-size: 0.95rem;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .card.opened .card-inner-text {
+            display: block;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        .card.opened .icon {
+            display: none;
+        }
+
+        .icon {
+            font-size: 3.5rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover .icon {
+            transform: scale(1.1);
+        }
+
+        #final-message {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 100;
+            width: 90%;
+            max-width: 500px;
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        #final-message h2 {
+            font-family: 'Dancing Script', cursive;
+            color: #ff6b81;
+            font-size: 3.5rem;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        
+        #final-message p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #444;
+            margin-bottom: 30px;
+        }
+
+        /* New Transition Steps */
+        #step-1, #step-2 {
+            transition: opacity 0.5s ease;
+        }
+
+        #step-2 {
+            display: none;
+            opacity: 0;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .gift-img {
+            max-width: 100%;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            max-height: 350px;
+            object-fit: cover;
+            border: 5px solid white;
+        }
+
+        .action-btn {
+            padding: 12px 30px;
+            border: none;
+            background: #ff6b81;
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255, 107, 129, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            z-index: 50;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255,255,255,0.4);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+            bottom: -150px;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) scale(0); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(-120vh) scale(1.5); opacity: 0; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes popIn {
+            0% { opacity: 0; transform: translate(-50%, -40%) scale(0.8); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        @media (max-width: 600px) {
+            .card { width: 130px; height: 130px; }
+            h1 { font-size: 2.5rem; }
+            .icon { font-size: 2.5rem; }
+            #final-message { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="shape" style="width: 60px; height: 60px; left: 15%; animation-duration: 12s;"></div>
+    <div class="shape" style="width: 100px; height: 100px; left: 35%; animation-duration: 18s; animation-delay: 2s;"></div>
+    <div class="shape" style="width: 40px; height: 40px; left: 65%; animation-duration: 14s; animation-delay: 5s;"></div>
+    <div class="shape" style="width: 120px; height: 120px; left: 85%; animation-duration: 22s; animation-delay: 1s;"></div>
+    <div class="shape" style="width: 70px; height: 70px; left: 50%; animation-duration: 16s; animation-delay: 8s;"></div>
+
+    <h1>Unlock Your Surprise</h1>
+    <div class="instruction">Tap on each item to reveal a memory...</div>
+    
+    <div class="container">
+        <div class="card" onclick="openCard(this, 'You have the most beautiful smile.')">
+            <div class="icon">💌</div>
+            <div class="card-inner-text"></div>
+        </div>
+        <div class="card" onclick="openCard(this, 'Every moment with you is a treasure.')">
+            <div class="icon">🎁</div>
+            <div class="card-inner-text"></div>
+        </div>
+        <div class="card" onclick="openCard(this, 'You make my world so much brighter.')">
+            <div class="icon">🌹</div>
+            <div class="card-inner-text"></div>
+        </div>
+        <div class="card" onclick="openCard(this, 'I love you more than words can say.')">
+            <div class="icon">💖</div>
+            <div class="card-inner-text"></div>
+        </div>
+    </div>
+
+    <div id="overlay"></div>
+    <div id="final-message">
+        <!-- Step 1: The Birthday Wish -->
+        <div id="step-1">
+            <h2>Happy Birthday!</h2>
+            <p>I hope your day is as incredibly special as you are to me. Here is to making many more beautiful memories together.</p>
+            <button class="action-btn" onclick="showPhoto()">See your gift!</button>
+        </div>
+
+        <!-- Step 2: The Photo Reveal -->
+        <div id="step-2">
+            <h2>A sneak peek...</h2>
+            <!-- REPLACE THIS SRC WITH YOUR PHOTO LINK -->
+            <img class="gift-img" src="YOUR_PHOTO_LINK_HERE.jpg" alt="Me holding your birthday gift!">
+            <p style="margin-bottom: 15px; font-weight: 600;">Can't wait to give this to you!</p>
+            <button class="action-btn" onclick="closeModal()">With Love, Sadman</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <script>
+        let openedCards = 0;
+        const totalCards = 4;
+
+        function openCard(element, message) {
+            if (!element.classList.contains('opened')) {
+                element.classList.add('opened');
+                element.querySelector('.card-inner-text').innerText = message;
+                openedCards++;
+
+                confetti({
+                    particleCount: 30,
+                    spread: 50,
+                    origin: { 
+                        x: element.getBoundingClientRect().left / window.innerWidth + 0.1,
+                        y: element.getBoundingClientRect().top / window.innerHeight + 0.1
+                    },
+                    colors: ['#ff9a9e', '#fecfef', '#ffffff']
+                });
+
+                if (openedCards === totalCards) {
+                    setTimeout(triggerFinalSurprise, 1000);
+                }
+            }
+        }
+
+        function triggerFinalSurprise() {
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('final-message').style.display = 'block';
+            
+            var duration = 4 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1000 };
+
+            function randomInRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount,
+                    origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
+                }));
+                confetti(Object.assign({}, defaults, { particleCount,
+                    origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
+                }));
+            }, 250);
+        }
+
+        function showPhoto() {
+            const step1 = document.getElementById('step-1');
+            const step2 = document.getElementById('step-2');
+            
+            // Fade out step 1
+            step1.style.opacity = '0';
+            
+            // After fade out completes, hide step 1 and fade in step 2
+            setTimeout(() => {
+                step1.style.display = 'none';
+                step2.style.display = 'flex';
+                
+                // Trigger reflow for CSS transition to work
+                void step2.offsetWidth; 
+                
+                step2.style.opacity = '1';
+                
+                // Optional: Fire a second smaller confetti pop for the gift reveal
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#ff6b81', '#ffffff']
+                });
+            }, 500); 
+        }
+
+        function closeModal() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('final-message').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
